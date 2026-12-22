@@ -2,7 +2,7 @@
 <html lang="en">
  <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sugarbush Signal | Mobile Pro</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -55,6 +55,7 @@ to { opacity: 1; transform: translateY(0); }
  </head>
  <body>
   <div id="root"></div>
+  <script src="model.js"></script>
   <script type="text/babel">
 const { useState, useEffect, useRef } = React;
 const triviaList = [
@@ -70,82 +71,6 @@ const triviaList = [
 "Maple syrup season typically lasts 4-6 weeks in late winter and early spring."
 ];
 // Syrup grade predictor based on GDD
-function predictGrade(gdd) {
-if (gdd < 30) return { grade: "Golden Delicate", color: "grade-golden", desc: "Light, delicate flavor" };
-if (gdd < 60) return { grade: "Amber Rich", color: "grade-amber", desc: "Rich, full-bodied flavor" };
-if (gdd < 100) return { grade: "Dark Robust", color: "grade-dark", desc: "Robust, caramel notes" };
-return { grade: "Very Dark Strong", color: "grade-very-dark", desc: "Strong, intense flavor" };
-}
-function GradingAssistant({ gdd }) {
-const [showHelp, setShowHelp] = useState(false);
-const prediction = predictGrade(gdd);
-return (
-<div className="bg-white p-5 rounded-3xl shadow-sm border border-purple-100 mb-4">
-<div className="flex items-center justify-between mb-3">
-<h3 className="text-xs font-black text-purple-900 uppercase tracking-wider">
-🧪 Syrup Grade Predictor
-</h3>
-<button
-onClick={() => setShowHelp(!showHelp)}
-className="w-6 h-6 rounded-full bg-purple-100 text-purple-900 font-black text-sm hover:bg-purple-200 transition-colors"
-aria-label="Toggle grading help"
->
-?
-</button>
-</div>
-{showHelp && (
-<div className="mb-4 p-4 bg-purple-50 border-l-4 border-purple-400 rounded-lg text-sm fade-in">
-<p className="font-bold text-purple-900 mb-2">📘 Grade Guide:</p>
-<div className="space-y-2 text-xs">
-<div className="flex items-center gap-2">
-<div className="w-6 h-6 rounded grade-golden border border-yellow-600"></div>
-<span className="text-purple-800"><strong>Golden:</strong> Early season, light color, delicate taste</span>
-</div>
-<div className="flex items-center gap-2">
-<div className="w-6 h-6 rounded grade-amber border border-orange-600"></div>
-<span className="text-purple-800"><strong>Amber:</strong> Mid-season, rich flavor, full-bodied</span>
-</div>
-<div className="flex items-center gap-2">
-<div className="w-6 h-6 rounded grade-dark border border-amber-900"></div>
-<span className="text-purple-800"><strong>Dark:</strong> Late season, robust caramel notes</span>
-</div>
-<div className="flex items-center gap-2">
-<div className="w-6 h-6 rounded grade-very-dark border border-gray-900"></div>
-<span className="text-purple-800"><strong>Very Dark:</strong> End season, strong intense flavor</span>
-</div>
-</div>
-<p className="text-purple-700 mt-3 text-xs italic">
-💡 Grade depends on when sap is collected. More GDD = darker syrup!
-</p>
-</div>
-)}
-<div className="flex items-center gap-4 mb-3">
-<div className={`w-16 h-16 rounded-xl ${prediction.color} border-2 border-gray-300 shadow-inner`}></div>
-<div className="flex-1">
-<div className="text-lg font-black text-purple-900">{prediction.grade}</div>
-<div className="text-xs text-gray-600">{prediction.desc}</div>
-</div>
-</div>
-<div className="bg-purple-50 p-3 rounded-xl text-center">
-<span className="text-[10px] font-bold text-purple-700 uppercase block mb-1">
-Current Season Progress
-</span>
-<div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
-<div
-className="h-full transition-all duration-1000"
-style={{
-width: `${Math.min((gdd / 150) * 100, 100)}%`,
-background: 'linear-gradient(90deg, #f9d87a, #e8a54f, #8b4513, #3e2723)'
-}}
-></div>
-</div>
-<span className="text-[9px] text-gray-500 mt-1 block">
-{gdd < 30 ? 'Early Season - Expect Golden' : gdd < 60 ? 'Mid Season - Expect Amber' : gdd < 100 ? 'Late Season - Expect Dark' : 'Season End - Expect Very Dark'}
-</span>
-</div>
-</div>
-);
-}
 function RunPredictor({ forecast }) {
 // Find consecutive run days
 const runWindows = [];
@@ -214,26 +139,16 @@ Starting {best3Day.start}
 🔥 Evaporator Recommendation
 </div>
 <div className="text-lg font-black">
-{shouldFire ? '✅ WORTH FIRING UP!' : '⏸️ Wait for Better Conditions'}
+{shouldFire ? 'Several days worth checking' : 'Fewer days worth checking'}
 </div>
 </div>
 </div>
 );
 }
 function SummaryNarrative({ data }) {
-const prediction = predictGrade(data.gdd);
 const goodRunDays = data.forecast.filter(d => d.isRun).length;
-const excellentDays = data.forecast.filter(d => d.sapStatus === '⭐ Excellent').length;
 
-let pressureStatus = '';
-if (data.press > 30.5) pressureStatus = 'high';
-else if (data.press < 29.5) pressureStatus = 'low';
-else pressureStatus = 'normal';
 
-let seasonPhase = '';
-if (data.gdd < 75) seasonPhase = 'early';
-else if (data.gdd < 125) seasonPhase = 'mid';
-else seasonPhase = 'late';
 return (
 <div className="bg-gradient-to-br from-blue-50 to-indigo-50 p-5 rounded-3xl shadow-sm border border-blue-200 mb-4">
 <h3 className="text-xs font-black text-blue-900 uppercase tracking-wider mb-3">
@@ -242,28 +157,15 @@ return (
 <div className="text-sm text-blue-900 leading-relaxed space-y-2">
 <p>
 At <strong>{data.elev} feet</strong> above sea level (where the air is thinner but the syrup dreams are bigger), you're sitting at <strong>{data.press}" pressure</strong>.
-That means water's having an existential crisis at <strong>{data.waterBP}°F</strong> instead of the usual 212°. Hit <strong>{data.syrupBP}°F</strong> to achieve liquid gold status! 🎯
+Estimated water boiling point: <strong>{data.waterBP}°F</strong>. Verify the actual local boiling point and use a calibrated instrument to check your syrup's density.
 </p>
-<p>
-{seasonPhase === 'early' && (
-<>With <strong>{data.gdd} GDD</strong> on the board, you're catching the <strong>early bird special</strong>—buds are snoozing, sap is pristine, and you're on track for
-<strong> {prediction.grade}</strong> that'll make pancakes weep tears of joy. This is the good stuff! 💎</>
-)}
-{seasonPhase === 'mid' && (
-<>Your <strong>{data.gdd} GDD</strong> says we're in the <strong>middle innings</strong>—trees are stretching, yawning, and thinking about waking up.
-Keep one eye on those buds! You're brewing <strong>{prediction.grade}</strong> with character that could tell stories. 🌳</>
-)}
-{seasonPhase === 'late' && (
-<>At <strong>{data.gdd} GDD</strong>, we're in the <strong>final countdown</strong>—buds are about to pop like champagne corks! 🚨
-Your <strong>{prediction.grade}</strong> will pack a flavor punch that doesn't apologize. Taste-test for that dreaded "buddy" funk before bottling! ⏰</>
-)}
-</p>
+<p>Accumulated warmth: <strong>{data.gdd} GDD</strong>. This is seasonal context, not a syrup grade prediction.</p>
 <p>
 {goodRunDays > 0 ? (
 <>
-Mother Nature's dealing you <strong>{goodRunDays} good day{goodRunDays !== 1 ? 's' : ''}</strong>
-{excellentDays > 0 && <> (with <strong>{excellentDays}</strong> absolutely *chef's kiss* condition{excellentDays !== 1 ? 's' : ''})</>}.
-{goodRunDays >= 3 ? ' Fire up that evaporator—it\'s game time! 🔥' : goodRunDays >= 2 ? ' Decent window here, make it count! 🎲' : ' Blink and you\'ll miss it! 💨'}
+Mother Nature's dealing you <strong>{goodRunDays} day{goodRunDays !== 1 ? 's' : ''} worth checking</strong>
+.
+Temperature is a cue to check, not a guarantee that sap is flowing.
 </>
 ) : (
 <>
@@ -416,61 +318,8 @@ totalGDD+=Math.max(avg-40,0);
 // The NWS API can return a nighttime period first (e.g. "Tonight") which
 // causes high/low temps to be swapped, breaking the sap run logic.
 const allPeriods = fData.properties.periods;
-const firstDayIdx = allPeriods.findIndex(p => p.isDaytime);
-const periods = allPeriods.slice(firstDayIdx, firstDayIdx + 14);
-const forecast = [];
-for (let i = 0; i < periods.length - 1; i += 2) {
-const day = periods[i];
-const night = periods[i + 1];
-const high = day.temperature;
-const low = night.temperature;
-let sapStatus = '';
-let sapClass = '';
-let isRun = false;
-let isRisk = false;
-if (high >= 38 && high <= 50 && low < 32) {
-sapStatus = '⭐ Excellent';
-sapClass = 'bg-green-100 text-green-700';
-isRun = true;
-} else if (high >= 35 && high <= 55 && low < 35) {
-sapStatus = '✓ Good';
-sapClass = 'bg-green-50 text-green-600';
-isRun = true;
-} else if (high > 55) {
-sapStatus = '🌡️ Too Warm';
-sapClass = 'bg-red-50 text-red-600';
-isRisk = true;
-} else if (low > 32) {
-sapStatus = '🔥 No Freeze';
-sapClass = 'bg-red-50 text-red-600';
-isRisk = true;
-} else {
-sapStatus = '❄️ Too Cold';
-sapClass = 'bg-gray-100 text-gray-500';
-isRisk = true;
-}
-let warning = '';
-const forecastText = (day.shortForecast + ' ' + night.shortForecast).toLowerCase();
-if (forecastText.includes('storm') || forecastText.includes('severe') || forecastText.includes('thunder')) {
-warning = '⚠️ Storm';
-} else if (forecastText.includes('ice') || forecastText.includes('freezing rain')) {
-warning = '🧊 Ice';
-} else if (day.windSpeed && parseInt(day.windSpeed) > 25) {
-warning = '💨 Wind';
-} else if (forecastText.includes('snow')) {
-warning = '❄️ Snow';
-}
-forecast.push({
-name: day.name,
-high,
-low,
-sapStatus,
-sapClass,
-isRun,
-isRisk,
-warning
-});
-}
+const forecast = Sugarbush.forecastDays(allPeriods);
+try { Sugarbush.rememberForecast(localStorage, targetZip, forecast); } catch { /* Forecast UI works without storage. */ }
 setData({
 elev:Math.round(elev),
 press:pressInHg.toFixed(2),
@@ -502,6 +351,7 @@ analyze(lastZip);
 return(
 <div className="max-w-md mx-auto p-4 pb-12">
 <header className="text-center py-6">
+<a href="field-log.html" className="inline-block mb-3 rounded-full bg-amber-900 px-4 py-2 text-sm font-bold text-white">Open field log</a>
 <h1 className="text-3xl font-black text-amber-900 tracking-tighter">
 🍁 Sugarbush Signal
 </h1>
@@ -569,7 +419,7 @@ className="mt-3 p-3 bg-red-50 border-l-4 border-red-400 text-red-700 text-sm fon
 <div className="bg-white rounded-3xl shadow-sm overflow-hidden mb-6">
 <div className="bg-amber-50 p-3 text-center border-b border-amber-100">
 <span className="text-[10px] font-black text-amber-800 uppercase tracking-wider">
-🌤️ 7-Day Forecast
+🌤️ Sap Outlook · Day High / Prior Night Low
 </span>
 </div>
 {data.forecast.map((day,i)=>(
@@ -580,16 +430,17 @@ className="flex items-center justify-between p-4 border-b border-amber-50 last:b
 </span>
 <div className="flex-1 text-center">
 <span className="font-black text-lg text-amber-900">
-{day.high}°
+{day.high == null ? '—' : day.high + '°'}
 </span>
 <span className="text-xs text-gray-400 ml-1">
-/ {day.low}°
+/ {day.low == null ? '—' : day.low + '°'}
 </span>
 </div>
 <div className="flex flex-col gap-1 items-end w-28">
 <span className={`${day.sapClass} text-[9px] font-black px-2 py-1 rounded uppercase`}>
 {day.sapStatus}
 </span>
+<span className="text-xs text-gray-700 text-right">{day.reason}</span>
 {day.warning && (
 <span className="bg-yellow-50 text-yellow-700 text-[8px] font-bold px-2 py-0.5 rounded">
 {day.warning}
@@ -626,7 +477,7 @@ Water Boils
 </div>
 <div className="bg-orange-600 p-5 rounded-3xl text-center text-white ring-8 ring-orange-50">
 <label className="block text-[10px] font-bold opacity-80 uppercase">
-🎯 Finish Syrup
+Estimated finish temperature
 </label>
 <span className="text-2xl font-black">
 {data.syrupBP}°
@@ -635,11 +486,11 @@ Water Boils
 </div>
 <RunPredictor forecast={data.forecast} />
 <SummaryNarrative data={data} />
-<GradingAssistant gdd={data.gdd} />
+
 <div className="bg-white p-5 rounded-3xl shadow-sm border border-amber-100 mb-4">
 <div className="flex justify-between items-end mb-2">
 <label className="text-[10px] font-black text-amber-800 uppercase">
-📊 Season Vitality (GDD Base 40°F)
+📊 Season warmth (GDD base 40°F)
 </label>
 <span className="text-xs font-bold text-amber-600">
 {data.gdd} Units
@@ -650,11 +501,7 @@ Water Boils
 style={{width:`${Math.min((data.gdd/150)*100,100)}%`}}></div>
 </div>
 <p className="text-[10px] text-gray-600 mt-2 font-bold uppercase text-center">
-{data.gdd<75
-? "🌳 Buds Dormant - Sap Quality Prime!"
-: data.gdd<125
-? "🟡 Trees Waking - Monitor Bud Swell"
-: "🚨 Bud Swell Imminent - Season Ending!"}
+Compare with actual bud observations; no bud stage or syrup grade is inferred.
 </p>
 </div>
 <BrixLab/>
