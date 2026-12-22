@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6d351d">
+  <title>Sugarbush Signal | Sap Field Log</title>
+  <style>
+    *{box-sizing:border-box} body{margin:0;background:#fcf8f2;color:#392419;font:1rem/1.5 system-ui,sans-serif}
+    main{max-width:45rem;margin:auto;padding:1rem} h1,h2{line-height:1.15} a{color:#773916}
+    section,form,li{background:white;border:1px solid #dac3ae;border-radius:1rem;padding:1rem;margin:1rem 0}
+    label{display:block;font-weight:650} input,button{font:inherit;border-radius:.55rem;min-height:44px;padding:.5rem .75rem}
+    input{display:block;width:100%;border:1px solid #856b55;margin:0 0 .75rem} button{cursor:pointer;border:1px solid #6d351d;background:#6d351d;color:#fff}
+    button.secondary{background:white;color:#5d2f18} :focus-visible{outline:3px solid #19648d;outline-offset:3px}
+    .actions{display:flex;flex-wrap:wrap;gap:.5rem} .details{color:#583f30} ul{padding:0;list-style:none} li{overflow-wrap:anywhere}
+    p{margin:.5rem 0} #status:not(:empty){font-weight:650;margin-top:1rem}
+  </style>
+  <script defer src="model.js"></script>
+  <script defer src="field-log.js"></script>
+</head>
+<body>
+<main>
+  <a href="./index.html">← Back to forecast (internet required)</a>
+  <h1>Sap field log</h1>
+  <p>One total per date and ZIP. Log zero only if you checked and found no sap. An unchecked day stays blank.</p>
+  <p id="offline-status" class="details">Checking offline setup…</p>
+  <noscript><p>Enable JavaScript to store entries on this device.</p></noscript>
+  <form id="entry-form">
+    <label for="zip">Sugarbush ZIP code</label>
+    <input id="zip" name="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required>
+    <label for="date">Date checked</label>
+    <input id="date" name="date" type="date" required>
+    <label for="gallons">Gallons collected that day</label>
+    <input id="gallons" name="gallons" type="number" inputmode="decimal" min="0" step="any">
+    <div class="actions">
+      <button type="submit">Save gallons</button>
+      <button type="button" class="secondary" id="save-zero">Checked, no sap</button>
+    </div>
+    <p id="status" role="status"></p>
+  </form>
+  <section aria-labelledby="entries-title">
+    <h2 id="entries-title">Saved observations</h2>
+    <p class="details">Stored in this browser, not synced. Export a CSV to keep a backup.</p>
+    <button type="button" class="secondary" id="export">Export CSV</button>
+    <ul id="entries"></ul>
+  </section>
+</main>
+</body>
+</html>

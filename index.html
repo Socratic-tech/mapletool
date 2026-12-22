@@ -45,10 +45,10 @@ to { opacity: 1; transform: translateY(0); }
 .grade-dark { background: linear-gradient(135deg, #8b4513 0%, #5c2e0a 100%); }
 .grade-very-dark { background: linear-gradient(135deg, #3e2723 0%, #1a0f0a 100%); }
 </style>
-  <style>@view-transition { navigation: auto; }</style>
  </head>
  <body>
   <div id="root"></div>
+  <script src="model.js"></script>
   <script type="text/babel">
 // Mobile device detection and redirect
 (function() {
@@ -72,254 +72,57 @@ const triviaList = [
 "The Indigenous peoples of North America were the first to discover maple sugaring.",
 "Maple syrup season typically lasts 4-6 weeks in late winter and early spring."
 ];
-function predictGrade(gdd) {
-if (gdd < 30) return { grade: "Golden Delicate", color: "grade-golden", desc: "Light, delicate flavor" };
-if (gdd < 60) return { grade: "Amber Rich", color: "grade-amber", desc: "Rich, full-bodied flavor" };
-if (gdd < 100) return { grade: "Dark Robust", color: "grade-dark", desc: "Robust, caramel notes" };
-return { grade: "Very Dark Strong", color: "grade-very-dark", desc: "Strong, intense flavor" };
-}
 function AdvancedProductionCalc({ data }) {
-const [tapCount, setTapCount] = useState(100);
-const [avgSapPerTap, setAvgSapPerTap] = useState(10);
-const [sugarContent, setSugarContent] = useState(2);
-const [roConcentration, setRoConcentration] = useState(8);
-const [fuelCost, setFuelCost] = useState(3.5);
-const [fuelType, setFuelType] = useState('wood');
-const [evapRate, setEvapRate] = useState(25);
-const goodRunDays = data.forecast.filter(d => d.isRun).length;
-const totalSap = tapCount * avgSapPerTap * goodRunDays;
-const syrupYield = (totalSap * sugarContent) / 66.9;
-const waterToRemove = totalSap * (1 - roConcentration / 100);
-const boilTime = waterToRemove / evapRate;
-const fuelNeeded = fuelType === 'wood' ? boilTime * 15 : fuelType === 'oil' ? boilTime * 0.8 : boilTime * 1.2;
-const fuelCostTotal = fuelNeeded * fuelCost;
-const valueAtWholesale = syrupYield * 45;
-return (
-<div className="bg-gradient-to-br from-indigo-50 to-purple-50 p-6 rounded-3xl shadow-lg border border-indigo-200">
-<h3 className="text-sm font-black text-indigo-900 uppercase tracking-wider mb-4">
-🎛️ Production Calculator
-</h3>
-<div className="grid md:grid-cols-2 gap-6">
-<div className="bg-white p-5 rounded-2xl">
-<h4 className="text-xs font-bold text-indigo-700 uppercase mb-4">⚙️ Setup Parameters</h4>
-<div className="space-y-3">
-<div>
-<label htmlFor="tapCount" className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Number of Taps</label>
-<input
-id="tapCount"
-type="number"
-value={tapCount}
-onChange={e => setTapCount(Number(e.target.value))}
-className="w-full p-3 bg-indigo-50 rounded-lg text-sm font-bold outline-none border-2 border-transparent focus:border-indigo-300"
-/>
-</div>
-<div>
-<label htmlFor="avgSapPerTap" className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Sap per Tap per Day (gallons)</label>
-<input
-id="avgSapPerTap"
-type="number"
-step="0.5"
-value={avgSapPerTap}
-onChange={e => setAvgSapPerTap(Number(e.target.value))}
-className="w-full p-3 bg-indigo-50 rounded-lg text-sm font-bold outline-none border-2 border-transparent focus:border-indigo-300"
-/>
-</div>
-<div>
-<label htmlFor="sugarContent" className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Sap Sugar Content % (Brix)</label>
-<input
-id="sugarContent"
-type="number"
-step="0.1"
-value={sugarContent}
-onChange={e => setSugarContent(Number(e.target.value))}
-className="w-full p-3 bg-indigo-50 rounded-lg text-sm font-bold outline-none border-2 border-transparent focus:border-indigo-300"
-/>
-</div>
-<div>
-<label htmlFor="roConcentration" className="text-[10px] font-bold text-gray-500 uppercase block mb-1">RO Concentration %</label>
-<input
-id="roConcentration"
-type="number"
-value={roConcentration}
-onChange={e => setRoConcentration(Number(e.target.value))}
-className="w-full p-3 bg-indigo-50 rounded-lg text-sm font-bold outline-none border-2 border-transparent focus:border-indigo-300"
-/>
-</div>
-<div>
-<label htmlFor="evapRate" className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Evaporator Rate (gal/hr)</label>
-<input
-id="evapRate"
-type="number"
-value={evapRate}
-onChange={e => setEvapRate(Number(e.target.value))}
-className="w-full p-3 bg-indigo-50 rounded-lg text-sm font-bold outline-none border-2 border-transparent focus:border-indigo-300"
-/>
-</div>
-<div className="grid grid-cols-2 gap-3">
-<div>
-<label htmlFor="fuelType" className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Fuel Type</label>
-<select
-id="fuelType"
-value={fuelType}
-onChange={e => setFuelType(e.target.value)}
-className="w-full p-3 bg-indigo-50 rounded-lg text-sm font-bold h-[44px]"
->
-<option value="wood">Wood</option>
-<option value="oil">Oil</option>
-<option value="propane">Propane</option>
-</select>
-</div>
-<div>
-<label htmlFor="fuelCost" className="text-[10px] font-bold text-gray-500 uppercase block mb-1">
-{fuelType === 'wood' ? 'Cost/Cord' : fuelType === 'oil' ? 'Cost/Gal' : 'Cost/Lb'}
-</label>
-<input
-id="fuelCost"
-type="number"
-step="0.1"
-value={fuelCost}
-onChange={e => setFuelCost(Number(e.target.value))}
-className="w-full p-3 bg-indigo-50 rounded-lg text-sm font-bold outline-none border-2 border-transparent focus:border-indigo-300"
-/>
-</div>
-</div>
-</div>
-</div>
-<div className="space-y-4">
-<div className="bg-gradient-to-br from-green-400 to-emerald-500 p-6 rounded-2xl text-white shadow-lg">
-<div className="text-xs font-bold opacity-90 uppercase mb-3">��� 7-Day Production Forecast</div>
-<div className="grid grid-cols-2 gap-6">
-<div>
-<div className="text-sm opacity-90 mb-1">Total Sap Collection</div>
-<div className="text-3xl font-black">{totalSap.toFixed(0)} gal</div>
-</div>
-<div>
-<div className="text-sm opacity-90 mb-1">Expected Syrup Yield</div>
-<div className="text-3xl font-black">{syrupYield.toFixed(1)} gal</div>
-</div>
-</div>
-</div>
-<div className="grid grid-cols-3 gap-3">
-<div className="bg-white p-4 rounded-2xl text-center border border-indigo-100">
-<div className="text-[9px] font-bold text-gray-500 uppercase">Boil Time</div>
-<div className="text-xl font-black text-indigo-900">{boilTime.toFixed(1)} hrs</div>
-</div>
-<div className="bg-white p-4 rounded-2xl text-center border border-indigo-100">
-<div className="text-[9px] font-bold text-gray-500 uppercase">Run Days</div>
-<div className="text-xl font-black text-indigo-900">{goodRunDays}</div>
-</div>
-<div className="bg-white p-4 rounded-2xl text-center border border-indigo-100">
-<div className="text-[9px] font-bold text-gray-500 uppercase">Sap:Syrup</div>
-<div className="text-xl font-black text-indigo-900">{(totalSap / syrupYield).toFixed(0)}:1</div>
-</div>
-</div>
-<div className="bg-white p-5 rounded-2xl border-2 border-orange-200">
-<div className="text-xs font-bold text-orange-700 uppercase mb-3">💰 Economics Analysis</div>
-<div className="space-y-2">
-<div className="flex justify-between items-center">
-<span className="text-sm text-gray-600">Fuel Needed:</span>
-<span className="font-bold text-gray-900">
-{fuelNeeded.toFixed(1)} {fuelType === 'wood' ? 'cords' : fuelType === 'oil' ? 'gal' : 'lbs'}
-</span>
-</div>
-<div className="flex justify-between items-center">
-<span className="text-sm text-gray-600">Fuel Cost:</span>
-<span className="font-bold text-red-600">${fuelCostTotal.toFixed(2)}</span>
-</div>
-<div className="flex justify-between items-center border-t border-gray-200 pt-2">
-<span className="text-sm text-gray-600">Wholesale Value ($45/gal):</span>
-<span className="font-bold text-green-600">${valueAtWholesale.toFixed(2)}</span>
-</div>
-<div className="flex justify-between items-center border-t-2 border-indigo-200 pt-3">
-<span className="font-bold text-gray-900">Net Profit Margin:</span>
-<span className="font-black text-xl text-indigo-900">
-${(valueAtWholesale - fuelCostTotal).toFixed(2)}
-</span>
-</div>
-<div className="flex justify-between items-center text-xs bg-indigo-50 p-2 rounded-lg mt-2">
-<span className="text-indigo-700">Cost per Gallon:</span>
-<span className="font-bold text-indigo-900">${(fuelCostTotal / syrupYield).toFixed(2)}</span>
-</div>
-<div className="flex justify-between items-center text-xs bg-indigo-50 p-2 rounded-lg">
-<span className="text-indigo-700">Profit per Tap:</span>
-<span className="font-bold text-indigo-900">${((valueAtWholesale - fuelCostTotal) / tapCount).toFixed(2)}</span>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-);
-}
-function GradingAssistant({ gdd }) {
-const [showHelp, setShowHelp] = useState(false);
-const prediction = predictGrade(gdd);
-return (
-<div className="bg-white p-5 rounded-3xl shadow-sm border border-purple-100">
-<div className="flex items-center justify-between mb-3">
-<h3 className="text-xs font-black text-purple-900 uppercase tracking-wider">
-🧪 Syrup Grade Predictor
-</h3>
-<button
-onClick={() => setShowHelp(!showHelp)}
-className="w-7 h-7 rounded-full bg-purple-100 text-purple-900 font-black text-sm hover:bg-purple-200 transition-colors"
-aria-label="Toggle grading help"
->
-?
-</button>
-</div>
-{showHelp && (
-<div className="mb-4 p-4 bg-purple-50 border-l-4 border-purple-400 rounded-lg text-sm fade-in">
-<p className="font-bold text-purple-900 mb-2">📘 Grade Guide:</p>
-<div className="space-y-2 text-xs">
-<div className="flex items-center gap-2">
-<div className="w-6 h-6 rounded grade-golden border border-yellow-600"></div>
-<span className="text-purple-800"><strong>Golden:</strong> Early season, light color, delicate taste</span>
-</div>
-<div className="flex items-center gap-2">
-<div className="w-6 h-6 rounded grade-amber border border-orange-600"></div>
-<span className="text-purple-800"><strong>Amber:</strong> Mid-season, rich flavor, full-bodied</span>
-</div>
-<div className="flex items-center gap-2">
-<div className="w-6 h-6 rounded grade-dark border border-amber-900"></div>
-<span className="text-purple-800"><strong>Dark:</strong> Late season, robust caramel notes</span>
-</div>
-<div className="flex items-center gap-2">
-<div className="w-6 h-6 rounded grade-very-dark border border-gray-900"></div>
-<span className="text-purple-800"><strong>Very Dark:</strong> End season, strong intense flavor</span>
-</div>
-</div>
-<p className="text-purple-700 mt-3 text-xs italic">
-💡 Grade depends on when sap is collected. More GDD = darker syrup!
-</p>
-</div>
-)}
-<div className="flex items-center gap-4 mb-3">
-<div className={`w-16 h-16 rounded-xl ${prediction.color} border-2 border-gray-300 shadow-inner`}></div>
-<div className="flex-1">
-<div className="text-lg font-black text-purple-900">{prediction.grade}</div>
-<div className="text-xs text-gray-600">{prediction.desc}</div>
-</div>
-</div>
-<div className="bg-purple-50 p-3 rounded-xl text-center">
-<span className="text-[10px] font-bold text-purple-700 uppercase block mb-1">
-Current Season Progress
-</span>
-<div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
-<div
-className="h-full transition-all duration-1000"
-style={{
-width: `${Math.min((gdd / 150) * 100, 100)}%`,
-background: 'linear-gradient(90deg, #f9d87a, #e8a54f, #8b4513, #3e2723)'
-}}
-></div>
-</div>
-<span className="text-[9px] text-gray-500 mt-1 block">
-{gdd < 30 ? 'Early Season - Expect Golden' : gdd < 60 ? 'Mid Season - Expect Amber' : gdd < 100 ? 'Late Season - Expect Dark' : 'Season End - Expect Very Dark'}
-</span>
-</div>
-</div>
-);
+  const [tapCount, setTapCount] = useState('100');
+  const [perTap, setPerTap] = useState('1');
+  const [sapBrix, setSapBrix] = useState('2');
+  const [roBrix, setRoBrix] = useState('8');
+  const [rate, setRate] = useState('25');
+  const [fuelPerHour, setFuelPerHour] = useState('');
+  const runDays = data.forecast.filter(d => d.isRun).length;
+  const rawGallons = Number(tapCount) * Number(perTap) * runDays;
+  const estimate = [tapCount, perTap, sapBrix, roBrix, rate].every(v => v.trim() !== '') &&
+    Number.isInteger(Number(tapCount)) && Number(tapCount) >= 0 && Number(perTap) >= 0
+    ? Sugarbush.production({rawGallons, sapBrix: Number(sapBrix), roBrix: Number(roBrix), evaporationRate: Number(rate)})
+    : null;
+  const fields = [
+    ['calc-taps', 'Number of taps', tapCount, setTapCount, '1'],
+    ['calc-per-tap', 'Sap per tap per run day (gal)', perTap, setPerTap, 'any'],
+    ['calc-sap-brix', 'Raw sap (°Brix)', sapBrix, setSapBrix, 'any'],
+    ['calc-ro-brix', 'Target after reverse osmosis (°Brix; 0 to skip)', roBrix, setRoBrix, 'any'],
+    ['calc-rate', 'Evaporator rate (gal of water/hr)', rate, setRate, 'any'],
+    ['calc-fuel', 'Your fuel cost per hour ($, optional)', fuelPerHour, setFuelPerHour, 'any']
+  ];
+  return (
+    <section aria-labelledby="production-title" className="bg-white rounded-3xl border border-amber-200 p-5">
+      <h3 id="production-title" className="text-lg font-black">Production estimate</h3>
+      <p className="text-sm my-2">Uses {runDays} forecast check days and your sap-per-tap estimate. Not a yield or finishing guarantee.</p>
+      <div className="grid sm:grid-cols-2 gap-3">
+        {fields.map(([id, label, value, set, step]) => <div key={id}>
+          <label htmlFor={id} className="block text-sm font-semibold">{label}</label>
+          <input id={id} type="number" min="0" step={step} value={value}
+            onChange={e => set(e.target.value)} className="w-full rounded-lg border border-amber-300 p-2" />
+        </div>)}
+      </div>
+      {estimate ? <dl className="grid grid-cols-2 gap-3 mt-4" aria-live="polite">
+        {[
+          ['Raw sap', rawGallons, 'gal'],
+          ['Concentrate to boil', estimate.concentrateGallons, 'gal'],
+          ['Water removed by RO', estimate.roWaterGallons, 'gal'],
+          ['Water left to boil off', estimate.boilWaterGallons, 'gal'],
+          ['Estimated syrup', estimate.syrupGallons, 'gal'],
+          ['Estimated boil time', estimate.boilHours, 'hours']
+        ].map(([label, value, unit]) => <div key={label} className="bg-amber-50 rounded-lg p-3">
+          <dt className="text-sm">{label}</dt><dd className="font-bold">{value.toFixed(1)} {unit}</dd>
+        </div>)}
+        {fuelPerHour.trim() !== '' && Number.isFinite(Number(fuelPerHour)) && Number(fuelPerHour) >= 0 && <div>
+          <dt className="text-sm">Estimated fuel cost only</dt>
+          <dd className="font-bold">${(estimate.boilHours * Number(fuelPerHour)).toFixed(2)}</dd>
+        </div>}
+      </dl> : <p role="status" className="mt-4 text-red-800">Enter valid values. Target Brix must be 0 or between raw sap Brix and 66.9; evaporation rate must be above 0.</p>}
+      <p className="text-xs mt-3 text-gray-600">Balances sugar by weight, estimates liquid density, and assumes no sugar loss. Time excludes startup and finishing.</p>
+    </section>
+  );
 }
 function RunPredictor({ forecast }) {
 const runWindows = [];
@@ -387,26 +190,16 @@ Starting {best3Day.start}
 🔥 Evaporator Recommendation
 </div>
 <div className="text-lg font-black">
-{shouldFire ? '✅ WORTH FIRING UP!' : '⏸️ Wait for Better Conditions'}
+{shouldFire ? 'Several days worth checking' : 'Fewer days worth checking'}
 </div>
 </div>
 </div>
 );
 }
 function SummaryNarrative({ data }) {
-const prediction = predictGrade(data.gdd);
 const goodRunDays = data.forecast.filter(d => d.isRun).length;
-const excellentDays = data.forecast.filter(d => d.sapStatus === '⭐ Excellent').length;
 
-let pressureStatus = '';
-if (data.press > 30.5) pressureStatus = 'high';
-else if (data.press < 29.5) pressureStatus = 'low';
-else pressureStatus = 'normal';
 
-let seasonPhase = '';
-if (data.gdd < 75) seasonPhase = 'early';
-else if (data.gdd < 125) seasonPhase = 'mid';
-else seasonPhase = 'late';
 return (
 <div className="bg-gradient-to-br from-blue-50 to-indigo-50 p-5 rounded-3xl shadow-sm border border-blue-200">
 <h3 className="text-xs font-black text-blue-900 uppercase tracking-wider mb-3">
@@ -415,28 +208,15 @@ return (
 <div className="text-sm text-blue-900 leading-relaxed space-y-2">
 <p>
 At <strong>{data.elev} feet</strong> above sea level (where the air is thinner but the syrup dreams are bigger), you're sitting at <strong>{data.press}" pressure</strong>.
-That means water's having an existential crisis at <strong>{data.waterBP}°F</strong> instead of the usual 212°. Hit <strong>{data.syrupBP}°F</strong> to achieve liquid gold status! 🎯
+Estimated water boiling point: <strong>{data.waterBP}°F</strong>. Verify the actual local boiling point and use a calibrated instrument to check your syrup's density.
 </p>
-<p>
-{seasonPhase === 'early' && (
-<>With <strong>{data.gdd} GDD</strong> on the board, you're catching the <strong>early bird special</strong>—buds are snoozing, sap is pristine, and you're on track for
-<strong> {prediction.grade}</strong> that'll make pancakes weep tears of joy. This is the good stuff! 💎</>
-)}
-{seasonPhase === 'mid' && (
-<>Your <strong>{data.gdd} GDD</strong> says we're in the <strong>middle innings</strong>—trees are stretching, yawning, and thinking about waking up.
-Keep one eye on those buds! You're brewing <strong>{prediction.grade}</strong> with character that could tell stories. 🌳</>
-)}
-{seasonPhase === 'late' && (
-<>At <strong>{data.gdd} GDD</strong>, we're in the <strong>final countdown</strong>—buds are about to pop like champagne corks! 🚨
-Your <strong>{prediction.grade}</strong> will pack a flavor punch that doesn't apologize. Taste-test for that dreaded "buddy" funk before bottling! ⏰</>
-)}
-</p>
+<p>Accumulated warmth: <strong>{data.gdd} GDD</strong>. This is seasonal context, not a syrup grade prediction.</p>
 <p>
 {goodRunDays > 0 ? (
 <>
-Mother Nature's dealing you <strong>{goodRunDays} good day{goodRunDays !== 1 ? 's' : ''}</strong>
-{excellentDays > 0 && <> (with <strong>{excellentDays}</strong> absolutely *chef's kiss* condition{excellentDays !== 1 ? 's' : ''})</>}.
-{goodRunDays >= 3 ? ' Fire up that evaporator—it\'s game time! 🔥' : goodRunDays >= 2 ? ' Decent window here, make it count! 🎲' : ' Blink and you\'ll miss it! 💨'}
+Mother Nature's dealing you <strong>{goodRunDays} day{goodRunDays !== 1 ? 's' : ''} worth checking</strong>
+.
+Temperature is a cue to check, not a guarantee that sap is flowing.
 </>
 ) : (
 <>
@@ -598,61 +378,8 @@ totalGDD+=Math.max(avg-40,0);
 // The NWS API can return a nighttime period first (e.g. "Tonight") which
 // causes high/low temps to be swapped, breaking the sap run logic.
 const allPeriods = fData.properties.periods;
-const firstDayIdx = allPeriods.findIndex(p => p.isDaytime);
-const periods = allPeriods.slice(firstDayIdx, firstDayIdx + 14);
-const forecast = [];
-for (let i = 0; i < periods.length - 1; i += 2) {
-const day = periods[i];
-const night = periods[i + 1];
-const high = day.temperature;
-const low = night.temperature;
-let sapStatus = '';
-let sapClass = '';
-let isRun = false;
-let isRisk = false;
-if (high >= 38 && high <= 50 && low < 32) {
-sapStatus = '⭐ Excellent';
-sapClass = 'bg-green-100 text-green-700';
-isRun = true;
-} else if (high >= 35 && high <= 55 && low < 35) {
-sapStatus = '✓ Good';
-sapClass = 'bg-green-50 text-green-600';
-isRun = true;
-} else if (high > 55) {
-sapStatus = '🌡️ Too Warm';
-sapClass = 'bg-red-50 text-red-600';
-isRisk = true;
-} else if (low > 32) {
-sapStatus = '🔥 No Freeze';
-sapClass = 'bg-red-50 text-red-600';
-isRisk = true;
-} else {
-sapStatus = '❄️ Too Cold';
-sapClass = 'bg-gray-100 text-gray-500';
-isRisk = true;
-}
-let warning = '';
-const forecastText = (day.shortForecast + ' ' + night.shortForecast).toLowerCase();
-if (forecastText.includes('storm') || forecastText.includes('severe') || forecastText.includes('thunder')) {
-warning = '⚠️ Storm';
-} else if (forecastText.includes('ice') || forecastText.includes('freezing rain')) {
-warning = '🧊 Ice';
-} else if (day.windSpeed && parseInt(day.windSpeed) > 25) {
-warning = '💨 Wind';
-} else if (forecastText.includes('snow')) {
-warning = '❄️ Snow';
-}
-forecast.push({
-name: day.name,
-high,
-low,
-sapStatus,
-sapClass,
-isRun,
-isRisk,
-warning
-});
-}
+const forecast = Sugarbush.forecastDays(allPeriods);
+try { Sugarbush.rememberForecast(localStorage, targetZip, forecast); } catch { /* Forecast UI works without storage. */ }
 setData({
 elev:Math.round(elev),
 press:pressInHg.toFixed(2),
@@ -684,6 +411,7 @@ return(
 <div className="min-h-screen">
 <div className={`mx-auto p-6 pb-12 ${mode === 'advanced' ? 'max-w-7xl' : 'max-w-2xl'}`}>
 <header className="text-center py-6">
+<a href="field-log.html" className="inline-block mb-3 rounded-full bg-amber-900 px-4 py-2 text-sm font-bold text-white">Open field log</a>
 <h1 className="text-4xl md:text-5xl font-black text-amber-900 tracking-tighter mb-2">
 🍁 Sugarbush Signal
 </h1>
@@ -775,20 +503,21 @@ className="mt-3 p-4 bg-red-50 border-l-4 border-red-400 text-red-700 text-sm fon
 <div className="bg-white rounded-3xl shadow-sm overflow-hidden">
 <div className="bg-amber-50 p-3 text-center border-b border-amber-100">
 <span className="text-xs font-black text-amber-800 uppercase tracking-wider">
-🌤️ 7-Day Forecast
+🌤️ Sap Outlook · Day High / Prior Night Low
 </span>
 </div>
 {data.forecast.map((day,i)=>(
 <div key={i} className="flex items-center justify-between p-4 border-b border-amber-50 last:border-0">
 <span className="font-bold text-sm w-24">{day.name}</span>
 <div className="flex-1 text-center">
-<span className="font-black text-xl text-amber-900">{day.high}°</span>
-<span className="text-sm text-gray-400 ml-1">/ {day.low}°</span>
+<span className="font-black text-xl text-amber-900">{day.high == null ? '—' : day.high + '°'}</span>
+<span className="text-sm text-gray-400 ml-1">/ {day.low == null ? '—' : day.low + '°'}</span>
 </div>
 <div className="flex flex-col gap-1 items-end w-28">
 <span className={`${day.sapClass} text-[9px] font-black px-2 py-1 rounded uppercase`}>
 {day.sapStatus}
 </span>
+<span className="text-xs text-gray-700 text-right">{day.reason}</span>
 {day.warning && (
 <span className="bg-yellow-50 text-yellow-700 text-[8px] font-bold px-2 py-0.5 rounded">
 {day.warning}
@@ -812,17 +541,17 @@ className="mt-3 p-4 bg-red-50 border-l-4 border-red-400 text-red-700 text-sm fon
 <span className="text-3xl font-black text-amber-900">{data.waterBP}°</span>
 </div>
 <div className="bg-orange-600 p-6 rounded-3xl text-center text-white ring-8 ring-orange-50">
-<label className="block text-xs font-bold opacity-80 uppercase mb-1">🎯 Finish Syrup</label>
+<label className="block text-xs font-bold opacity-80 uppercase mb-1">Estimated finish temperature</label>
 <span className="text-3xl font-black">{data.syrupBP}°</span>
 </div>
 </div>
 <RunPredictor forecast={data.forecast} />
 <SummaryNarrative data={data} />
-<GradingAssistant gdd={data.gdd} />
+
 <div className="bg-white p-5 rounded-3xl shadow-sm border border-amber-100">
 <div className="flex justify-between items-end mb-2">
 <label className="text-xs font-black text-amber-800 uppercase">
-📊 Season Vitality (GDD Base 40°F)
+📊 Season warmth (GDD base 40°F)
 </label>
 <span className="text-sm font-bold text-amber-600">{data.gdd} Units</span>
 </div>
@@ -831,7 +560,7 @@ className="mt-3 p-4 bg-red-50 border-l-4 border-red-400 text-red-700 text-sm fon
 style={{width:`${Math.min((data.gdd/150)*100,100)}%`}}></div>
 </div>
 <p className="text-xs text-gray-600 mt-2 font-bold uppercase text-center">
-{data.gdd<75 ? "🌳 Buds Dormant - Sap Quality Prime!" : data.gdd<125 ? "🟡 Trees Waking - Monitor Bud Swell" : "🚨 Bud Swell Imminent - Season Ending!"}
+Compare with actual bud observations; no bud stage or syrup grade is inferred.
 </p>
 </div>
 <BrixLab/>
@@ -842,20 +571,21 @@ style={{width:`${Math.min((data.gdd/150)*100,100)}%`}}></div>
 <div className="lg:col-span-2 bg-white rounded-3xl shadow-sm overflow-hidden">
 <div className="bg-amber-50 p-4 text-center border-b border-amber-100">
 <span className="text-sm font-black text-amber-800 uppercase tracking-wider">
-🌤️ 7-Day Forecast
+🌤️ Sap Outlook · Day High / Prior Night Low
 </span>
 </div>
 {data.forecast.map((day,i)=>(
 <div key={i} className="flex items-center justify-between p-5 border-b border-amber-50 last:border-0">
 <span className="font-bold text-base w-28">{day.name}</span>
 <div className="flex-1 text-center">
-<span className="font-black text-2xl text-amber-900">{day.high}°</span>
-<span className="text-base text-gray-400 ml-2">/ {day.low}°</span>
+<span className="font-black text-2xl text-amber-900">{day.high == null ? '—' : day.high + '°'}</span>
+<span className="text-base text-gray-400 ml-2">/ {day.low == null ? '—' : day.low + '°'}</span>
 </div>
 <div className="flex flex-col gap-1 items-end w-32">
 <span className={`${day.sapClass} text-[10px] font-black px-3 py-1 rounded uppercase`}>
 {day.sapStatus}
 </span>
+<span className="text-xs text-gray-700 text-right">{day.reason}</span>
 {day.warning && (
 <span className="bg-yellow-50 text-yellow-700 text-[9px] font-bold px-2 py-1 rounded">
 {day.warning}
@@ -881,7 +611,7 @@ style={{width:`${Math.min((data.gdd/150)*100,100)}%`}}></div>
 <span className="text-3xl font-black text-amber-900">{data.waterBP}°</span>
 </div>
 <div className="bg-orange-600 p-6 rounded-3xl text-center text-white ring-8 ring-orange-50">
-<label className="block text-xs font-bold opacity-80 uppercase mb-2">🎯 Finish Syrup</label>
+<label className="block text-xs font-bold opacity-80 uppercase mb-2">Estimated finish temperature</label>
 <span className="text-3xl font-black">{data.syrupBP}°</span>
 </div>
 </div>
@@ -891,11 +621,11 @@ style={{width:`${Math.min((data.gdd/150)*100,100)}%`}}></div>
 <SummaryNarrative data={data} />
 </div>
 <div className="grid lg:grid-cols-2 gap-6">
-<GradingAssistant gdd={data.gdd} />
+
 <div className="bg-white p-5 rounded-3xl shadow-sm border border-amber-100">
 <div className="flex justify-between items-end mb-3">
 <label className="text-xs font-black text-amber-800 uppercase">
-📊 Season Vitality (GDD Base 40°F)
+📊 Season warmth (GDD base 40°F)
 </label>
 <span className="text-sm font-bold text-amber-600">{data.gdd} Units</span>
 </div>
@@ -904,7 +634,7 @@ style={{width:`${Math.min((data.gdd/150)*100,100)}%`}}></div>
 style={{width:`${Math.min((data.gdd/150)*100,100)}%`}}></div>
 </div>
 <p className="text-xs text-gray-600 font-bold uppercase text-center">
-{data.gdd<75 ? "🌳 Buds Dormant - Sap Quality Prime!" : data.gdd<125 ? "🟡 Trees Waking - Monitor Bud Swell" : "🚨 Bud Swell Imminent - Season Ending!"}
+Compare with actual bud observations; no bud stage or syrup grade is inferred.
 </p>
 </div>
 </div>
