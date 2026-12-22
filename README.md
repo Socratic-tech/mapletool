@@ -14,4 +14,4 @@ In the desktop advanced view, 0 °Brix in the RO field skips reverse osmosis. Ot
 
 ## Tests
 
-Run `node --test tests/model.test.js`. For a browser smoke test, load each dashboard, run a forecast, and open the field log. After the ready message appears, disable the network, reopen the log, save zero and then a measured value, reload, and export CSV. Bump the cache version in `field-log-sw.js` when changing its offline assets.
+Run `node --test tests/*.test.js`. For a browser smoke test, load each dashboard, run a forecast, and open the field log. After the ready message appears, disable the network, reopen the log, save zero and then a measured value, reload, and export CSV. Bump the cache version in `field-log-sw.js` when changing its offline assets.
